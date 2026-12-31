@@ -49,21 +49,35 @@ int main(void) {
     }
 
     printf("[SERVEUR] Quelqu'un a appelé\n");
+    sleep(1);
 
     char tampon[128];
-    ssize_t n = recv(client, tampon, sizeof tampon - 1, 0);
+
+    /*ssize_t n = recv(client, tampon, sizeof tampon - 1, 0);
     if (n == -1) {
         perror("recv");
         return EXIT_FAILURE;
+    }*/
+
+    ssize_t n;
+    while ((n = recv(client, tampon, sizeof tampon - 1, 0)) > 0) {
+
+        tampon[n] = '\0';
+        printf("[SERVEUR] Reçu (%zd octets) : %s", n, tampon);
+
+        if (send(client, "ACK\n", sizeof "ACK\n"-1, 0) == -1) {
+        perror("send");
+        return EXIT_FAILURE;
+        }
     }
 
-    tampon[n] = '\0';
-    printf("[SERVEUR] Reçu (%zd octets) : %s", n, tampon);
+    if (n == 0) {
+        printf("[SERVEUR] Connexion fermée par le calculateur\n");
+    }   
+    else {
+        perror("recv");
+    }
 
-    if (send(client, "ACK\n", sizeof "ACK\n"-1, 0) == -1) {
-    perror("send");
-    return EXIT_FAILURE;
-}
     close(client);
 
     close(ecoute);
