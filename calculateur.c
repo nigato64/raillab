@@ -35,7 +35,7 @@ int main(void) {
         char message[32];
         int longueur = snprintf(message, sizeof message, "VITESSE %03d\n", vitesse);
 
-        if (send(s, message, longueur, 0) == -1) {
+        if (send(s, message, longueur, MSG_NOSIGNAL) == -1) {
             perror("send");
             return EXIT_FAILURE;
         }
@@ -45,6 +45,12 @@ int main(void) {
         ssize_t n = recv(s, reponse, sizeof reponse - 1, 0);
         if (n == -1) {
             perror("recv");
+            return EXIT_FAILURE;
+        }
+
+        if (n == 0) {
+            fprintf(stderr, "[CALCULATEUR] Liaison perdue avec le serveur\n");
+            close(s);
             return EXIT_FAILURE;
         }
 

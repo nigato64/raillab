@@ -65,7 +65,7 @@ int main(void) {
         tampon[n] = '\0';
         printf("[SERVEUR] Reçu (%zd octets) : %s", n, tampon);
 
-        if (send(client, "ACK\n", sizeof "ACK\n"-1, 0) == -1) {
+        if (send(client, "ACK\n", sizeof "ACK\n"-1, MSG_NOSIGNAL) == -1) {
         perror("send");
         return EXIT_FAILURE;
         }
